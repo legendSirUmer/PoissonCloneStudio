@@ -1,0 +1,9 @@
+streamlit>=1.57.0
+numpy>=2.0.0
+scipy>=1.14.0
+opencv-python-headless>=4.10.0
+pillow>=11.0.0
+plotly>=6.0.0
+matplotlib>=3.9.0
+scikit-learn>=1.5.0
+numba>=0.61.0
