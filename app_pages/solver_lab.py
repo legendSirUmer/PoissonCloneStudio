@@ -329,3 +329,12 @@ with vis_col:
         fig = build_single_convergence_chart(result, solver_cfg.tol)
         st.plotly_chart(fig, width="stretch", theme=None)
         st.caption(result.notes)
+
+# ---------------------------------------------------------------------------
+# Matrix properties of A (symmetric, diagonally dominant, SPD) — read-only
+# ---------------------------------------------------------------------------
+from poisson_studio.ui.matrix_properties_panel import render_matrix_properties_panel  # noqa: E402
+
+render_matrix_properties_panel(
+    PoissonSystemBuilder().build(prepared, mode=st.session_state.guidance_mode).matrix_a
+)
