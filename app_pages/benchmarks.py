@@ -12,6 +12,10 @@ from poisson_studio.benchmarking import (
     render_matplotlib_residual_figure,
     theoretical_optimal_omega,
 )
+from poisson_studio.benchmarking.convergence_rate import (
+    average_convergence_factor,
+    iterations_per_digit,
+)
 from poisson_studio.contracts import BenchmarkConfig, BenchmarkReport, SolverMethod
 from poisson_studio.solvers import list_solvers
 from poisson_studio.ui.charts import (
@@ -224,6 +228,12 @@ with st.container(border=True):
                 "Final rel. residual": f"{e.final_relative_residual:.2e}",
                 "Converged": e.converged,
                 "ω": "—" if e.omega is None else f"{e.omega:.2f}",
+                "Convergence factor ρ": average_convergence_factor(
+                    e.residual_steps, e.residual_values
+                ),
+                "Iterations per 10× error drop": iterations_per_digit(
+                    average_convergence_factor(e.residual_steps, e.residual_values)
+                ),
             }
             for e in report.entries
         ]
@@ -238,7 +248,19 @@ with st.container(border=True):
             "Wall time (s)": st.column_config.NumberColumn(format="%.5f"),
             "Peak RAM (MB)": st.column_config.NumberColumn(format="%.2f"),
             "Converged": st.column_config.CheckboxColumn(),
+            "Convergence factor ρ": st.column_config.NumberColumn(
+                format="%.5f",
+                help="Average factor the residual shrinks by per iteration: (r_k / r_0)^(1/k). Smaller is faster.",
+            ),
+            "Iterations per 10× error drop": st.column_config.NumberColumn(
+                format="%.1f",
+                help="Iterations needed to make the residual 10 times smaller: −1 / log10(ρ).",
+            ),
         },
+    )
+    st.caption(
+        "ρ = (r_k / r_0)^(1/k) is the average factor the residual shrinks by each iteration. "
+        "ρ close to 1 (Jacobi, Gauss-Seidel) means slow convergence; a smaller ρ (SOR, CG) means fast."
     )
 
     mpl_png = render_matplotlib_residual_figure(report)
