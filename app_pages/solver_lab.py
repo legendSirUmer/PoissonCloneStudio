@@ -170,6 +170,13 @@ with cfg_col:
         s3.metric("Dirichlet BCs |∂Ω|", f"{est.boundary_pixels:,}")
         s4.metric("CSR + 3 RHS RAM", f"{sys_meta.get('csr_kb', est.estimated_csr_kb):,.1f} KB")
 
+        if st.toggle("Show sparsity pattern of A", value=False, key="show_sparsity_pattern"):
+            from poisson_studio.ui.sparsity_view import render_sparsity_section
+
+            render_sparsity_section(
+                PoissonSystemBuilder().build(prepared, mode=st.session_state.guidance_mode).matrix_a
+            )
+
 # Quantitative seam & gradient comparison
 naive_seam_err = compute_seam_gradient_error(
     prepared.naive_composite_uint8,
